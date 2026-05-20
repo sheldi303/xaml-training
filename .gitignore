@@ -1,0 +1,32 @@
+## Build Artifacts
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.cache
+
+## IDE & Editors
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.csproj.user
+
+## NuGet
+packages/
+*.nupkg
+*.snupkg
+
+## Logs and Temp
+*.log
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+## Git LFS for large binaries (e.g. images, videos)
+# git lfs install
+# git lfs track "*.psd"
+# git lfs track "*.png"

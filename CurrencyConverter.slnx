@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CurrencyConverter.SampleApp/CurrencyConverterSampleApp.csproj" Id="6566e634-4381-441a-a31c-5941f8715abe" />
+  <Project Path="CurrencyConverter.UnitTests/CurrencyConverter.UnitTests.csproj" Id="098ad7c6-9544-4f3c-aed7-0610bde87128" />
+  <Project Path="CurrencyConverter/CurrencyConverter.csproj" />
+</Solution>

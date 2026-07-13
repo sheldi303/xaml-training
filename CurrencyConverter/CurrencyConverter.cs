@@ -40,30 +40,16 @@ namespace CurrencyConverter
         /// <summary>
         /// Occurs when the <see cref="SourceCurrency"/> property changes
         /// </summary>
-        public event RoutedPropertyChangedEventHandler<string> SourceCurrencyChanged
-        {
-            add => AddHandler(SourceCurrencyChangedEvent, value);
-            remove => RemoveHandler(SourceCurrencyChangedEvent, value);
-        }
-
-        /// <summary>
-        /// Identifies the SourceCurrencyChanged event
-        /// </summary>
-        public static readonly RoutedEvent SourceCurrencyChangedEvent = EventManager.RegisterRoutedEvent(
-            nameof(SourceCurrencyChanged),
-            RoutingStrategy.Bubble,
-            typeof(RoutedPropertyChangedEventHandler<string>),
-            typeof(CurrencyConverter));
+        public event EventHandler<PropertyValueChangedEventArgs<string>>? SourceCurrencyChanged;
 
         private static void OnSourceCurrencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (CurrencyConverter)d;
-            var args = new RoutedPropertyChangedEventArgs<string>(
-                (string)e.OldValue,
-                (string)e.NewValue,
-                SourceCurrencyChangedEvent);
 
-            control.RaiseEvent(args);
+            control.SourceCurrencyChanged?.Invoke(control,
+                new PropertyValueChangedEventArgs<string>(
+                    (string)e.OldValue,
+                    (string)e.NewValue));
         }
         #endregion
 
@@ -90,30 +76,16 @@ namespace CurrencyConverter
         /// <summary>
         /// Occurs when the <see cref="TargetCurrency"/> property changes
         /// </summary>
-        public event RoutedPropertyChangedEventHandler<string> TargetCurrencyChanged
-        {
-            add => AddHandler(TargetCurrencyChangedEvent, value);
-            remove => RemoveHandler(TargetCurrencyChangedEvent, value);
-        }
-
-        /// <summary>
-        /// Identifies the TargetCurrencyChanged event
-        /// </summary>
-        public static readonly RoutedEvent TargetCurrencyChangedEvent = EventManager.RegisterRoutedEvent(
-            nameof(TargetCurrencyChanged),
-            RoutingStrategy.Bubble,
-            typeof(RoutedPropertyChangedEventHandler<string>),
-            typeof(CurrencyConverter));
+        public event EventHandler<PropertyValueChangedEventArgs<string>>? TargetCurrencyChanged;
 
         private static void OnTargetCurrencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (CurrencyConverter)d;
-            var args = new RoutedPropertyChangedEventArgs<string>(
-                (string)e.OldValue,
-                (string)e.NewValue,
-                TargetCurrencyChangedEvent);
 
-            control.RaiseEvent(args);
+            control.TargetCurrencyChanged?.Invoke(control,
+                new PropertyValueChangedEventArgs<string>(
+                    (string)e.OldValue,
+                    (string)e.NewValue));
         }
 
         #endregion
@@ -141,20 +113,7 @@ namespace CurrencyConverter
         /// <summary>
         /// Occurs when the <see cref="SourceValue"/> property changes
         /// </summary>
-        public event RoutedPropertyChangedEventHandler<decimal> SourceValueChanged
-        {
-            add => AddHandler(SourceValueChangedEvent, value);
-            remove => RemoveHandler(SourceValueChangedEvent, value);
-        }
-
-        /// <summary>
-        /// Identifies the SourceValueChanged event
-        /// </summary>
-        public static readonly RoutedEvent SourceValueChangedEvent = EventManager.RegisterRoutedEvent(
-            nameof(SourceValueChanged),
-            RoutingStrategy.Bubble,
-            typeof(RoutedPropertyChangedEventHandler<decimal>),
-            typeof(CurrencyConverter));
+        public event EventHandler<PropertyValueChangedEventArgs<decimal>>? SourceValueChanged;
 
         private static void OnSourceValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -162,12 +121,10 @@ namespace CurrencyConverter
 
             control.UpdateTargetValue();
 
-            var args = new RoutedPropertyChangedEventArgs<decimal>(
-                (decimal)e.OldValue,
-                (decimal)e.NewValue,
-                SourceValueChangedEvent);
-
-            control.RaiseEvent(args);
+            control.SourceValueChanged?.Invoke(control,
+                new PropertyValueChangedEventArgs<decimal>(
+                    (decimal)e.OldValue,
+                    (decimal)e.NewValue));
         }
 
         #endregion
@@ -181,44 +138,32 @@ namespace CurrencyConverter
             get => (decimal)GetValue(TargetValueProperty);
         }
 
-        /// <summary>
-        /// Identifies the <see cref="TargetValue"/> dependency property.
-        /// </summary>
-        private static readonly DependencyProperty TargetValueProperty =
-            DependencyProperty.Register(
+        private static readonly DependencyPropertyKey TargetValuePropertyKey =
+            DependencyProperty.RegisterReadOnly(
                 nameof(TargetValue),
                 typeof(decimal),
                 typeof(CurrencyConverter),
                 new FrameworkPropertyMetadata(1.00m, OnTargetValueChanged));
 
         /// <summary>
-        /// Occurs when the <see cref="TargetValue"/> property changes
+        /// Identifies the <see cref="TargetValue"/> dependency property.
         /// </summary>
-        public event RoutedPropertyChangedEventHandler<decimal> TargetValueChanged
-        {
-            add => AddHandler(TargetValueChangedEvent, value);
-            remove => RemoveHandler(TargetValueChangedEvent, value);
-        }
+        public static readonly DependencyProperty TargetValueProperty =
+            TargetValuePropertyKey.DependencyProperty;
 
         /// <summary>
-        /// Identifies the TargetValueChanged event
+        /// Occurs when the <see cref="TargetValue"/> property changes
         /// </summary>
-        public static readonly RoutedEvent TargetValueChangedEvent = EventManager.RegisterRoutedEvent(
-            nameof(TargetValueChanged),
-            RoutingStrategy.Bubble,
-            typeof(RoutedPropertyChangedEventHandler<decimal>),
-            typeof(CurrencyConverter));
+        public event EventHandler<PropertyValueChangedEventArgs<decimal>>? TargetValueChanged;
 
         private static void OnTargetValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (CurrencyConverter)d;
 
-            var args = new RoutedPropertyChangedEventArgs<decimal>(
-                (decimal)e.OldValue,
-                (decimal)e.NewValue,
-                TargetValueChangedEvent);
-
-            control.RaiseEvent(args);
+            control.TargetValueChanged?.Invoke(control,
+                new PropertyValueChangedEventArgs<decimal>(
+                    (decimal)e.OldValue,
+                    (decimal)e.NewValue));
         }
 
         #endregion
@@ -226,7 +171,7 @@ namespace CurrencyConverter
         private void UpdateTargetValue()
         {
             // For now just mirroring SourceValue.
-            SetValue(TargetValueProperty, SourceValue);
+            SetValue(TargetValuePropertyKey, SourceValue);
         }
     }
 }

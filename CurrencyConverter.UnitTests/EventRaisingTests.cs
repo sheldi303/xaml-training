@@ -2,7 +2,7 @@
 {
     [TestFixture]
     [Apartment(ApartmentState.STA)]
-    public class RoutedEventsTests
+    public class EventRaisingTests
     {
         private CurrencyConverter _currencyConverter;
 

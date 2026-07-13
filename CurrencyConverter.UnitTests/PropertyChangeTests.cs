@@ -16,8 +16,6 @@
         public void SourceCurrency_ShouldUpdateValue()
         {
             _currencyConverter.SourceCurrency = "ALL";
-
-            Console.WriteLine(_currencyConverter.SourceCurrency);
             Assert.That(_currencyConverter.SourceCurrency, Is.EqualTo("ALL"));
         }
 

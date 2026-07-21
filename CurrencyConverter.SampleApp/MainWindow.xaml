@@ -7,7 +7,8 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
-        <CurrencyConverter:CurrencyConverter Width="250" Height="100"
+        <CurrencyConverter:CurrencyConverter x:Name="currencyConverter"
+                                             Width="250" Height="100"
                                              SourceCurrency="USD"
                                              TargetCurrency="EUR"
                                              SourceValue="100"/>

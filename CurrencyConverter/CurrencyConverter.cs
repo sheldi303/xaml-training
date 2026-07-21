@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using CurrencyConverter.Providers;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace CurrencyConverter
@@ -15,6 +16,36 @@ namespace CurrencyConverter
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(CurrencyConverter),
                 new FrameworkPropertyMetadata(typeof(CurrencyConverter)));
+        }
+
+        /// <summary>
+        /// Gets or sets the currency conversion provider used by this control
+        /// </summary>
+        public ICurrencyConversionProvider? ConversionProvider
+        {
+            get => (ICurrencyConversionProvider?)GetValue(ConversionProviderProperty);
+            set => SetValue(ConversionProviderProperty, value);
+        }
+
+        /// <summary>
+        /// Gets the currencies supported by the  current conversion provider
+        /// </summary>
+        public IReadOnlyCollection<string> SupportedCurrencies =>
+            ConversionProvider?.SupportedCurrencies ?? Array.Empty<string>();
+
+        /// <summary>
+        /// Identifies the <see cref="ConversionProvider"/> dependency property
+        /// </summary>
+        public static readonly DependencyProperty ConversionProviderProperty = DependencyProperty.Register(
+            nameof(ConversionProvider),
+            typeof(ICurrencyConversionProvider),
+            typeof(CurrencyConverter),
+            new FrameworkPropertyMetadata(null, OnConversionProviderChange));
+
+        private static void OnConversionProviderChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (CurrencyConverter)d;
+            control.UpdateTargetValue();
         }
 
         #region SourceCurrency
@@ -45,6 +76,8 @@ namespace CurrencyConverter
         private static void OnSourceCurrencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (CurrencyConverter)d;
+
+            control.UpdateTargetValue();
 
             control.SourceCurrencyChanged?.Invoke(control,
                 new PropertyValueChangedEventArgs<string>(
@@ -81,6 +114,8 @@ namespace CurrencyConverter
         private static void OnTargetCurrencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (CurrencyConverter)d;
+
+            control.UpdateTargetValue();
 
             control.TargetCurrencyChanged?.Invoke(control,
                 new PropertyValueChangedEventArgs<string>(
@@ -168,10 +203,38 @@ namespace CurrencyConverter
 
         #endregion
 
+        /// <summary>
+        /// Converts a currency amount using the current conversion provider
+        /// </summary>
+        /// <param name="sourceCurrency">The source currency code</param>
+        /// <param name="targetCurrency">The target currency code</param>
+        /// <param name="amount">The amount to be convert</param>
+        /// <returns>The converted amount</returns>
+        /// <exception cref="InvalidOperationException">Thrown when no conversion provider has been configured</exception>
+        public decimal Convert(string sourceCurrency, string targetCurrency, decimal amount)
+        {
+            if (ConversionProvider is null)
+            {
+                throw new InvalidOperationException("No currency converion provider has been configured");
+            }
+
+            return ConversionProvider.Convert(sourceCurrency, targetCurrency, amount);
+        }
+
         private void UpdateTargetValue()
         {
             // For now just mirroring SourceValue.
-            SetValue(TargetValuePropertyKey, SourceValue);
+            //SetValue(TargetValuePropertyKey, SourceValue);
+            if (ConversionProvider is null)
+            {
+                SetValue(TargetValuePropertyKey, SourceValue);
+                return;
+            }
+
+            SetValue(TargetValuePropertyKey, Convert(
+                SourceCurrency,
+                TargetCurrency,
+                SourceValue));
         }
     }
 }

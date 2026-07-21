@@ -9,6 +9,10 @@ namespace CurrencyConverterSampleApp
     /// </summary>
     public partial class App : Application
     {
+        internal static class ApiKeys
+        {
+            public const string CurrencyLayer = "6e60a6d915d140992e640ffc8dc447cc";
+        }
     }
 
 }

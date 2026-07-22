@@ -5,6 +5,9 @@ using System.Text.Json;
 
 namespace CurrencyConverter.Providers
 {
+    /// <summary>
+    /// Provides currency conversion using the CurrencyLayer API
+    /// </summary>
     public class CurrencyConversionProvider : ICurrencyConversionProvider
     {
         #region Private fields
@@ -19,21 +22,42 @@ namespace CurrencyConverter.Providers
         private static readonly TimeSpan CacheDuration = TimeSpan.FromDays(1);
         #endregion
 
+        /// <summary>
+        /// Gets the CurrencyLayer API access key
+        /// </summary>
         public required string ApiAccessKey { get; init; }
+
+        /// <inheritdoc/>
         public IReadOnlyCollection<string> SupportedCurrencies => CurrencyResourceReader.SupportedCurrencies;
+        
+        /// <inheritdoc />
         public decimal Convert(string sourceCurrency, string targetCurrency, decimal amount)
         {
             ArgumentNullException.ThrowIfNull(sourceCurrency);
             ArgumentNullException.ThrowIfNull(targetCurrency);
 
-            if (sourceCurrency == targetCurrency)
+            ValidateCurrency(sourceCurrency);
+            ValidateCurrency(targetCurrency);
+
+            if (amount < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(amount), "The amount cannot be negative");
+            }
+
+            if (string.Equals(
+                sourceCurrency,
+                targetCurrency,
+                StringComparison.OrdinalIgnoreCase))
             {
                 return amount;
             }
 
             Dictionary<string, decimal> rates = GetExchangeRates();
 
-            if (sourceCurrency == SourceCurrency)
+            if (string.Equals(
+                sourceCurrency,
+                SourceCurrency,
+                StringComparison.OrdinalIgnoreCase))
             {
                 return amount * GetRate(rates, targetCurrency);
             }
@@ -54,21 +78,40 @@ namespace CurrencyConverter.Providers
 
             string requestUri = $"{BaseUri}{LiveEndPoint}?access_key={ApiAccessKey}";
 
-            string json = _httpClient.GetStringAsync(requestUri)
+            using HttpResponseMessage response = _httpClient
+                .GetAsync(requestUri)
                 .GetAwaiter()
                 .GetResult();
 
-            CurrencyLayerResponse? response = JsonSerializer.Deserialize<CurrencyLayerResponse>(json)
+            response.EnsureSuccessStatusCode();
+
+            string json = response.Content
+                .ReadAsStringAsync()
+                .GetAwaiter()
+                .GetResult();
+
+            CurrencyLayerResponse? currencyLayerResponse = JsonSerializer.Deserialize<CurrencyLayerResponse>(json)
                 ?? throw new InvalidOperationException("Unable to deserialize the CurrencyLayer response");
             
-            if (!response.Success)
+            if (!currencyLayerResponse.Success)
             {
-                throw new InvalidOperationException(response.Error?.Info ?? "CurrencyLayer returned an unknown error");
+                CurrencyLayerError? error = currencyLayerResponse.Error;
+
+                throw new InvalidOperationException(error is null ? "CurrencyLayer returned an unknown error."
+                    : $"CurrencyLayer error {error.Code}: {error.Info}");
+            }
+
+            if (!string.Equals(
+                currencyLayerResponse.Source,
+                SourceCurrency,
+                StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException($"Unexpected source currency '{currencyLayerResponse.Source}'");
             }
 
             return new ExchangeRateCache
             {
-                Rates = response.Quotes,
+                Rates = currencyLayerResponse.Quotes,
                 LastUpdated = DateTimeOffset.UtcNow
             };
         }
@@ -83,11 +126,11 @@ namespace CurrencyConverter.Providers
             return _cache!.Rates;
         }
 
-        private decimal GetRate(
-            Dictionary<string, decimal> rates,
+        private static decimal GetRate(
+            IReadOnlyDictionary<string, decimal> rates,
             string currencyCode)
         {
-            string quote = $"{SourceCurrency}{currencyCode}";
+            string quote = $"{SourceCurrency}{currencyCode.ToUpperInvariant()}";
 
             if (!rates.TryGetValue(quote, out decimal rate))
             {
@@ -95,6 +138,16 @@ namespace CurrencyConverter.Providers
             }
 
             return rate;
+        }
+
+        private void ValidateCurrency(string currencyCode)
+        {
+            if (!SupportedCurrencies.Contains(
+                currencyCode,
+                StringComparer.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException($"'{currencyCode}' is not a supported currency", nameof(currencyCode));
+            }
         }
 
         private bool IsCacheExpired()

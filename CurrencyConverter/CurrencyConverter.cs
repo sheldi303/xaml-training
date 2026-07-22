@@ -223,8 +223,6 @@ namespace CurrencyConverter
 
         private void UpdateTargetValue()
         {
-            // For now just mirroring SourceValue.
-            //SetValue(TargetValuePropertyKey, SourceValue);
             if (ConversionProvider is null)
             {
                 SetValue(TargetValuePropertyKey, SourceValue);

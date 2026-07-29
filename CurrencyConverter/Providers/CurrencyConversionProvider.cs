@@ -2,6 +2,7 @@
 using CurrencyConverter.Resources;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace CurrencyConverter.Providers
 {
@@ -29,9 +30,9 @@ namespace CurrencyConverter.Providers
 
         /// <inheritdoc/>
         public IReadOnlyCollection<string> SupportedCurrencies => CurrencyResourceReader.SupportedCurrencies;
-        
+
         /// <inheritdoc />
-        public decimal Convert(string sourceCurrency, string targetCurrency, decimal amount)
+        public async Task<decimal> ConvertAsync(string sourceCurrency, string targetCurrency, decimal amount)
         {
             ArgumentNullException.ThrowIfNull(sourceCurrency);
             ArgumentNullException.ThrowIfNull(targetCurrency);
@@ -52,7 +53,7 @@ namespace CurrencyConverter.Providers
                 return amount;
             }
 
-            Dictionary<string, decimal> rates = GetExchangeRates();
+            Dictionary<string, decimal> rates = await GetExchangeRatesAsync();
 
             if (string.Equals(
                 sourceCurrency,
@@ -69,7 +70,7 @@ namespace CurrencyConverter.Providers
         }
 
         #region Private methods
-        private ExchangeRateCache DownloadExchangeRates()
+        private async Task<ExchangeRateCache> DownloadExchangeRatesAsync()
         {
             if (string.IsNullOrWhiteSpace(ApiAccessKey))
             {
@@ -78,17 +79,13 @@ namespace CurrencyConverter.Providers
 
             string requestUri = $"{BaseUri}{LiveEndPoint}?access_key={ApiAccessKey}";
 
-            using HttpResponseMessage response = _httpClient
-                .GetAsync(requestUri)
-                .GetAwaiter()
-                .GetResult();
+            using HttpResponseMessage response = await _httpClient
+                .GetAsync(requestUri);
 
             response.EnsureSuccessStatusCode();
 
-            string json = response.Content
-                .ReadAsStringAsync()
-                .GetAwaiter()
-                .GetResult();
+            string json = await response.Content
+                .ReadAsStringAsync();
 
             CurrencyLayerResponse? currencyLayerResponse = JsonSerializer.Deserialize<CurrencyLayerResponse>(json)
                 ?? throw new InvalidOperationException("Unable to deserialize the CurrencyLayer response");
@@ -116,11 +113,11 @@ namespace CurrencyConverter.Providers
             };
         }
 
-        private Dictionary<string, decimal> GetExchangeRates()
+        private async Task<Dictionary<string, decimal>> GetExchangeRatesAsync()
         {
-            if (IsCacheExpired())
+            if (IsCacheExpired()) 
             {
-                _cache = DownloadExchangeRates();
+                _cache = await DownloadExchangeRatesAsync();
             }
 
             return _cache!.Rates;

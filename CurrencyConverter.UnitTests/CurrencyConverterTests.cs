@@ -8,28 +8,30 @@ namespace CurrencyConverter.UnitTests
     public class CurrencyConverterTests
     {
         [Test]
-        public void Convert_ShouldDelegateToConversionProvider()
+        public async Task Convert_ShouldDelegateToConversionProvider()
         {
             // Arrange
             var provider = Substitute.For<ICurrencyConversionProvider>();
 
-            provider.Convert("USD", "EUR", 100m).Returns(92m);
+            provider.ConvertAsync("USD", "EUR", 100m).Returns(92m);
 
             var converter = new CurrencyConverter { ConversionProvider = provider };
 
+            provider.ClearReceivedCalls();
+
             // Act
-            decimal result = converter.Convert("USD", "EUR", 100m);
+            decimal result = await converter.ConvertAsync("USD", "EUR", 100m);
 
             // Assert
             Assert.That(result, Is.EqualTo(92m));
-            provider.Received(1).Convert("USD", "EUR", 100m);
+            await provider.Received(1).ConvertAsync("USD", "EUR", 100m);
         }
 
         [Test]
         public void SupportedCurrencies_ShouldReturnProviderSupportedCurrencies()
         {
             // Arrange
-            IReadOnlyCollection<string> supportedCurerrencies = ["USD", "EUR", "GBP", "asqer"];
+            IReadOnlyCollection<string> supportedCurerrencies = ["USD", "EUR", "GBP"];
 
             var provider = Substitute.For<ICurrencyConversionProvider>();
 
@@ -52,23 +54,25 @@ namespace CurrencyConverter.UnitTests
         }
 
         [Test]
-        public void Convert_ShouldThrow_WhenConversionProviderIsNull()
+        public async Task Convert_ShouldThrow_WhenConversionProviderIsNull()
         {
             // Arrange
             var converter = new CurrencyConverter();
 
             // Act & Assert
-            Assert.Throws<InvalidOperationException>(
-                () => converter.Convert("USD", "EUR", 100m));
+            InvalidOperationException exception = Assert.ThrowsAsync<InvalidOperationException>(
+                async () => await converter.ConvertAsync("USD", "EUR", 100m));
+
+            Assert.That(exception.Message, Is.EqualTo("No currency conversion provider has been configured"));
         }
 
         [Test]
-        public void SourceValue_ShouldRecalculateTargetValue()
+        public async Task SourceValue_ShouldRecalculateTargetValue()
         {
             // Arrange
             var providet = Substitute.For<ICurrencyConversionProvider>();
 
-            providet.Convert("USD", "EUR", 10m).Returns(9m);
+            providet.ConvertAsync("USD", "EUR", 10m).Returns(Task.FromResult(9m));
 
             var converter = new CurrencyConverter { ConversionProvider = providet };
 
@@ -79,16 +83,16 @@ namespace CurrencyConverter.UnitTests
 
             // Assert
             Assert.That(converter.TargetValue, Is.EqualTo(9m));
-            providet.Received(1).Convert("USD", "EUR", 10m);
+            await providet.Received(1).ConvertAsync("USD", "EUR", 10m);
         }
 
         [Test]
-        public void SourceCurrency_ShouldRecalculateTargetValue()
+        public async Task SourceCurrency_ShouldRecalculateTargetValue()
         {
             // Arrange
             var provider = Substitute.For<ICurrencyConversionProvider>();
 
-            provider.Convert("GBP", "EUR", 1m).Returns(1.15m);
+            provider.ConvertAsync("GBP", "EUR", 1m).Returns(Task.FromResult(1.15m));
 
             var converter = new CurrencyConverter { ConversionProvider = provider };
 
@@ -100,16 +104,16 @@ namespace CurrencyConverter.UnitTests
             // Assert
             Assert.That(converter.TargetValue, Is.EqualTo(1.15m));
 
-            provider.Received(1).Convert("GBP", "EUR", 1m);
+            await provider.Received(1).ConvertAsync("GBP", "EUR", 1m);
         }
 
         [Test]
-        public void TargetCurrency_ShouldRecalculateTargetValue()
+        public async Task TargetCurrency_ShouldRecalculateTargetValue()
         {
             // Arrange
             var provider = Substitute.For<ICurrencyConversionProvider>();
 
-            provider.Convert("USD", "GBP", 1m).Returns(0.79m);
+            provider.ConvertAsync("USD", "GBP", 1m).Returns(Task.FromResult(0.79m));
 
             var converter = new CurrencyConverter { ConversionProvider = provider };
 
@@ -121,16 +125,16 @@ namespace CurrencyConverter.UnitTests
             // Assert
             Assert.That(converter.TargetValue, Is.EqualTo(0.79m));
 
-            provider.Received(1).Convert("USD", "GBP", 1m);
+            await provider.Received(1).ConvertAsync("USD", "GBP", 1m);
         }
 
         [Test]
-        public void ConversionProvider_ShouldRecalculateTargetValue()
+        public async Task ConversionProvider_ShouldRecalculateTargetValue()
         {
             // Arrange
             var provider = Substitute.For<ICurrencyConversionProvider>();
 
-            provider.Convert("USD", "EUR", 1m).Returns(0.92m);
+            provider.ConvertAsync("USD", "EUR", 1m).Returns(Task.FromResult(0.92m));
 
             var converter = new CurrencyConverter();
 
@@ -142,7 +146,7 @@ namespace CurrencyConverter.UnitTests
             // Assert
             Assert.That(converter.TargetValue, Is.EqualTo(0.92m));
 
-            provider.Received(1).Convert("USD", "EUR", 1m);
+            await provider.Received(1).ConvertAsync("USD", "EUR", 1m);
         }
     }
 }

@@ -42,10 +42,10 @@ namespace CurrencyConverter
             typeof(CurrencyConverter),
             new FrameworkPropertyMetadata(null, OnConversionProviderChange));
 
-        private static void OnConversionProviderChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static async void OnConversionProviderChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (CurrencyConverter)d;
-            control.UpdateTargetValue();
+            await control.UpdateTargetValueAsync();
         }
 
         #region SourceCurrency
@@ -73,11 +73,11 @@ namespace CurrencyConverter
         /// </summary>
         public event EventHandler<PropertyValueChangedEventArgs<string>>? SourceCurrencyChanged;
 
-        private static void OnSourceCurrencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static async void OnSourceCurrencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (CurrencyConverter)d;
 
-            control.UpdateTargetValue();
+            await control.UpdateTargetValueAsync();
 
             control.SourceCurrencyChanged?.Invoke(control,
                 new PropertyValueChangedEventArgs<string>(
@@ -111,11 +111,11 @@ namespace CurrencyConverter
         /// </summary>
         public event EventHandler<PropertyValueChangedEventArgs<string>>? TargetCurrencyChanged;
 
-        private static void OnTargetCurrencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static async void OnTargetCurrencyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (CurrencyConverter)d;
 
-            control.UpdateTargetValue();
+            await control.UpdateTargetValueAsync();
 
             control.TargetCurrencyChanged?.Invoke(control,
                 new PropertyValueChangedEventArgs<string>(
@@ -150,11 +150,11 @@ namespace CurrencyConverter
         /// </summary>
         public event EventHandler<PropertyValueChangedEventArgs<decimal>>? SourceValueChanged;
 
-        private static void OnSourceValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static async void OnSourceValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (CurrencyConverter)d;
 
-            control.UpdateTargetValue();
+            await control.UpdateTargetValueAsync();
 
             control.SourceValueChanged?.Invoke(control,
                 new PropertyValueChangedEventArgs<decimal>(
@@ -209,19 +209,22 @@ namespace CurrencyConverter
         /// <param name="sourceCurrency">The source currency code</param>
         /// <param name="targetCurrency">The target currency code</param>
         /// <param name="amount">The amount to be convert</param>
-        /// <returns>The converted amount</returns>
+        /// <returns>
+        /// A task that represents the asynchronous conversion operation.
+        /// The tasl result contains the converted amount
+        /// </returns>
         /// <exception cref="InvalidOperationException">Thrown when no conversion provider has been configured</exception>
-        public decimal Convert(string sourceCurrency, string targetCurrency, decimal amount)
+        public async Task<decimal> ConvertAsync(string sourceCurrency, string targetCurrency, decimal amount)
         {
             if (ConversionProvider is null)
             {
-                throw new InvalidOperationException("No currency converion provider has been configured");
+                throw new InvalidOperationException("No currency conversion provider has been configured");
             }
 
-            return ConversionProvider.Convert(sourceCurrency, targetCurrency, amount);
+            return await ConversionProvider.ConvertAsync(sourceCurrency, targetCurrency, amount);
         }
 
-        private void UpdateTargetValue()
+        private async Task UpdateTargetValueAsync()
         {
             if (ConversionProvider is null)
             {
@@ -229,10 +232,12 @@ namespace CurrencyConverter
                 return;
             }
 
-            SetValue(TargetValuePropertyKey, Convert(
+            decimal value = await ConversionProvider.ConvertAsync(
                 SourceCurrency,
                 TargetCurrency,
-                SourceValue));
+                SourceValue);
+
+            SetValue(TargetValuePropertyKey, value);
         }
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace CurrencyConverter.Providers
+﻿using System.Threading.Tasks;
+
+namespace CurrencyConverter.Providers
 {
     /// <summary>
     /// Defines a provider capable of converting monetary amounts between currencies
@@ -16,8 +18,11 @@
         /// <param name="sourceCurrency">The ISO 4217 code of the source currency</param>
         /// <param name="targetCurrency">The ISO 4217 code of the target currency</param>
         /// <param name="amount">The amount to convert</param>
-        /// <returns>The converted amount expressed in the target currency</returns>
-        decimal Convert(
+        /// <returns>
+        /// A Task that represents the asynchronous conversion operation.
+        /// The converted amount expressed in the target currency
+        /// </returns>
+        Task<decimal> ConvertAsync(
             string sourceCurrency,
             string targetCurrency,
             decimal amount);

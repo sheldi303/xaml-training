@@ -7,4 +7,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Remove="Resources\CurrencyMappings.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\CurrencyMappings.csv">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+
 </Project>

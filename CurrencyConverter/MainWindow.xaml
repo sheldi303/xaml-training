@@ -7,7 +7,8 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
-        <local:CurrencyConverter Width="250" Height="50"
+        <local:CurrencyConverter HorizontalAlignment="Center"
+                                 VerticalAlignment="Top"
                                  SourceCurrency="USD"
                                  TargetCurrency="EUR"
                                  SourceValue="100"/>

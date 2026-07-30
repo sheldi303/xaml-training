@@ -5,12 +5,34 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:CurrencyConverter}">
-                    <Border Padding="10"
-                            BorderBrush="Black"
-                            BorderThickness="1"
-                            Background="Transparent">
-                        <TextBlock Text="CurrencyConverter"/>
-                    </Border>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="PART_SourceValueTextBox"
+                                 Text="{Binding SourceValue, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                 Width="100"
+                                 HorizontalContentAlignment="Right"
+                                 VerticalContentAlignment="Center"/>
+                        <ComboBox x:Name="PART_SourceCurrencyComboBox"
+                                  Grid.Column="1"
+                                  Width="60"
+                                  ItemsSource="{Binding SupportedCurrencies, RelativeSource={RelativeSource TemplatedParent}}"
+                                  SelectedItem="{Binding SourceCurrency, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
+                        <TextBlock x:Name="PART_TargetValueTextBlock"
+                                   Grid.Column="2"
+                                   Text="{Binding TargetValue, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                   Width="100"
+                                   TextAlignment="Right"/>
+                        <ComboBox x:Name="PART_TargetCurrencyComboBox"
+                                  Grid.Column="3"
+                                  Width="60"
+                                  ItemsSource="{Binding SupportedCurrencies, RelativeSource={RelativeSource TemplatedParent}}"
+                                  SelectedItem="{Binding TargetCurrency, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -7,11 +7,25 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
         <CurrencyConverter:CurrencyConverter x:Name="currencyConverter"
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Center"
                                              SourceCurrency="USD"
                                              TargetCurrency="EUR"
-                                             SourceValue="100"/>
+                                             SourceValue="100"
+                                             Margin="10">
+            
+        </CurrencyConverter:CurrencyConverter>
+        <DataGrid Grid.Row="1" AutoGenerateColumns="False" ItemsSource="{Binding Products}" IsReadOnly="True" Margin="5">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Product Name" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Price (USD)" Binding="{Binding PriceUsd}" Width="*"/>
+                <DataGridTextColumn x:Name="TargetPrice" Header="Price (EUR)" Binding="{Binding PriceTarget}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
     </Grid>
 </Window>

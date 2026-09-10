@@ -5,17 +5,40 @@ namespace CurrencyConverterSampleApp.Models
 {
     public class Product : INotifyPropertyChanged
     {
-        private decimal _priceTarget;
-        public string Name { get; set; } = string.Empty;
-        public decimal PriceUsd { get; set; }
+        public string Name 
+        {
+            get;
+            set
+            {
+                if (field != value)
+                {
+                    field = value;
+                    OnPropertyChanged();
+                }
+            }
+        } = string.Empty;
+
+        public decimal PriceUsd 
+        {
+            get;
+            set
+            {
+                if (field != value)
+                {
+                    field = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         public decimal PriceTarget 
         {
-            get => _priceTarget;
+            get;
             set 
             {
-                if (_priceTarget != value) 
+                if (field != value) 
                 {
-                    _priceTarget = value;
+                    field = value;
                     OnPropertyChanged();
                 }
             }

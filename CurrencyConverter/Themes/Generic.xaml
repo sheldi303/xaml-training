@@ -2,37 +2,89 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:CurrencyConverter">
     <Style TargetType="{x:Type local:CurrencyConverter}">
+        <Setter Property="Background" Value="#F8F9FA"/>
+        <Setter Property="Foreground" Value="#1F2937"/>
+        <Setter Property="BorderBrush" Value="#D9DEE5"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="12"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:CurrencyConverter}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="PART_SourceValueTextBox"
-                                 Text="{Binding SourceValue, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, StringFormat=N0}"
-                                 HorizontalContentAlignment="Right"
-                                 VerticalContentAlignment="Center"/>
-                        <ComboBox x:Name="PART_SourceCurrencyComboBox"
-                                  Grid.Column="1"
-                                  Width="60"
-                                  ItemsSource="{Binding SupportedCurrencies, RelativeSource={RelativeSource TemplatedParent}}"
-                                  SelectedItem="{Binding SourceCurrency, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
-                        <Border Grid.Column="2" BorderBrush="{x:Static SystemColors.ActiveBorderBrush}" BorderThickness="1">
-                            <TextBlock x:Name="PART_TargetValueTextBlock"
-                                       Text="{Binding TargetValue, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay, StringFormat=N3}"
-                                       TextAlignment="Right"/>
-                        </Border>
-                        
-                        <ComboBox x:Name="PART_TargetCurrencyComboBox"
-                                  Grid.Column="3"
-                                  Width="60"
-                                  ItemsSource="{Binding SupportedCurrencies, RelativeSource={RelativeSource TemplatedParent}}"
-                                  SelectedItem="{Binding TargetCurrency, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
-                    </Grid>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="PART_SourceValueTextBox"
+                                     Text="{Binding SourceValue, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, StringFormat=N0}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Foreground="{TemplateBinding Foreground}"
+                                     FontFamily="{TemplateBinding FontFamily}"
+                                     FontSize="{TemplateBinding FontSize}"
+                                     FontStyle="{TemplateBinding FontStyle}"
+                                     FontWeight="{TemplateBinding FontWeight}"
+                                     HorizontalContentAlignment="Right"
+                                     VerticalContentAlignment="Center"
+                                     VerticalAlignment="Stretch"
+                                     Padding="0,0"
+                                     Margin="0,0,8,0"/>
+                            <ComboBox x:Name="PART_SourceCurrencyComboBox"
+                                      Grid.Column="1"
+                                      MinWidth="70"
+                                      ItemsSource="{Binding SupportedCurrencies, RelativeSource={RelativeSource TemplatedParent}}"
+                                      SelectedItem="{Binding SourceCurrency, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      FontFamily="{TemplateBinding FontFamily}"
+                                      FontSize="{TemplateBinding FontSize}"
+                                      FontStyle="{TemplateBinding FontStyle}"
+                                      FontWeight="{TemplateBinding FontWeight}"
+                                      VerticalAlignment="Stretch"
+                                      VerticalContentAlignment="Center"
+                                      Margin="0,0,12,0"
+                                      Padding="6,2"/>
+                            <Border Grid.Column="2"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="8,0"
+                                    Margin="0,0,8,0">
+                                <TextBlock x:Name="PART_TargetValueTextBlock"
+                                           Text="{Binding TargetValue, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay, StringFormat=N3}"
+                                           TextAlignment="Right"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           FontFamily="{TemplateBinding FontFamily}"
+                                           FontSize="{TemplateBinding FontSize}"
+                                           FontStyle="{TemplateBinding FontStyle}"
+                                           FontWeight="{TemplateBinding FontWeight}"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+
+                            <ComboBox x:Name="PART_TargetCurrencyComboBox"
+                                      Grid.Column="3"
+                                      MinWidth="70"
+                                      ItemsSource="{Binding SupportedCurrencies, RelativeSource={RelativeSource TemplatedParent}}"
+                                      SelectedItem="{Binding TargetCurrency, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      FontFamily="{TemplateBinding FontFamily}"
+                                      FontSize="{TemplateBinding FontSize}"
+                                      FontStyle="{TemplateBinding FontStyle}"
+                                      FontWeight="{TemplateBinding FontWeight}"
+                                      Padding="6,2"
+                                      VerticalAlignment="Stretch"
+                                      VerticalContentAlignment="Center"/>
+                        </Grid>
+                    </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -42,15 +42,27 @@ namespace CurrencyConverter
             typeof(CurrencyConverter),
             new FrameworkPropertyMetadata(null, OnConversionProviderChange));
 
+        /// <summary>
+        /// Gets or sets the style applied to the source value TextBox
+        /// </summary>
+        public Style? SourceValueStyle
+        {
+            get => (Style?)GetValue(SourceValueStyleProperty);
+            set => SetValue(SourceValueStyleProperty, value);
+        }
+
         public static readonly DependencyProperty SourceValueStyleProperty = DependencyProperty.Register(
             nameof(SourceValueStyle),
             typeof(Style),
             typeof(CurrencyConverter));
 
-        public Style? SourceValueStyle
+        /// <summary>
+        /// Gets or sets the style applied to the source currency ComboBox
+        /// </summary>
+        public Style? SourceCurrencyStyle
         {
-            get => (Style?)GetValue(SourceValueStyleProperty);
-            set => SetValue(SourceValueStyleProperty, value);
+            get => (Style?)GetValue(SourceCurrencyStyleProperty);
+            set => SetValue(SourceCurrencyStyleProperty, value);
         }
 
         public static readonly DependencyProperty SourceCurrencyStyleProperty = DependencyProperty.Register(
@@ -58,10 +70,13 @@ namespace CurrencyConverter
             typeof(Style),
             typeof(CurrencyConverter));
 
-        public Style? SourceCurrencyStyle
+        /// <summary>
+        /// Gets or sets the style applied to the target value TextBlock
+        /// </summary>
+        public Style? TargetValueStyle
         {
-            get => (Style?)GetValue(SourceCurrencyStyleProperty);
-            set => SetValue(SourceCurrencyStyleProperty, value);
+            get => (Style?)GetValue(TargetValueStyleProperty);
+            set => SetValue(TargetValueStyleProperty, value);
         }
 
         public static readonly DependencyProperty TargetValueStyleProperty = DependencyProperty.Register(
@@ -69,22 +84,19 @@ namespace CurrencyConverter
             typeof(Style),
             typeof(CurrencyConverter));
 
-        public Style? TargetValueStyle
+        /// <summary>
+        /// Gets or sets the style applied to the target currency ComboBox
+        /// </summary>
+        public Style? TargetCurrencyStyle
         {
-            get => (Style?)GetValue(TargetValueStyleProperty);
-            set => SetValue(TargetValueStyleProperty, value);
+            get => (Style?)GetValue(TargetCurrencyStyleProperty);
+            set => SetValue(TargetCurrencyStyleProperty, value);
         }
 
         public static readonly DependencyProperty TargetCurrencyStyleProperty = DependencyProperty.Register(
             nameof(TargetCurrencyStyle),
             typeof(Style),
             typeof(CurrencyConverter));
-
-        public Style? TargetCurrencyStyle
-        {
-            get => (Style?)GetValue(TargetCurrencyStyleProperty);
-            set => SetValue(TargetCurrencyStyleProperty, value);
-        }
 
         private static async void OnConversionProviderChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {

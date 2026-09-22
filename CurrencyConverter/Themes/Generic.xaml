@@ -3,15 +3,14 @@
                     xmlns:local="clr-namespace:CurrencyConverter">
     <local:CurrencyToFlagConverter x:Key="CurrencyToFlagConverter"/>
 
+    <!--CurrencyComboBoxToggleButtonTemplate-->
     <ControlTemplate x:Key="CurrencyComboBoxToggleButtonTemplate" TargetType="{x:Type ToggleButton}">
         <Grid>
             <Border x:Name="BackgroundBorder"
                     Background="{TemplateBinding Background}"
                     CornerRadius="6">
                 <Border.Effect>
-                    <DropShadowEffect ShadowDepth="0"
-                                      BlurRadius="2"
-                                      Opacity="0.15"/>
+                    <DropShadowEffect ShadowDepth="0" BlurRadius="2" Opacity="0.15"/>
                 </Border.Effect>
             </Border>
             <Grid>
@@ -27,7 +26,6 @@
                       Fill="{TemplateBinding Foreground}"/>
             </Grid>
         </Grid>
-
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="BackgroundBorder" Property="Background" Value="#F2F2F7"/>
@@ -42,7 +40,8 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <Style x:Key="CurrencyComboBoxStyle" TargetType="{x:Type ComboBox}">
+    <!--CurrencyComboBoxStyle-->
+    <Style x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=CurrencyComboBoxStyle}" TargetType="{x:Type ComboBox}">
         <Setter Property="Background" Value="#FFFFFF"/>
         <Setter Property="Foreground" Value="#1F2937"/>
         <Setter Property="BorderThickness" Value="0"/>
@@ -126,13 +125,46 @@
             </Setter.Value>
         </Setter>
     </Style>
+    
+    <!--SourceValueStyle-->
+    <Style x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=SourceValueStyle}"
+           TargetType="{x:Type TextBox}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <!--SourceCurrencyStyle-->
+    <Style x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=SourceCurrencyStyle}"
+           TargetType="{x:Type ComboBox}"
+           BasedOn="{StaticResource {ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=CurrencyComboBoxStyle}}">
+    </Style>
+    <!--TargetValueStyle-->
+    <Style x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=TargetValueStyle}"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <!--TargetCurrencyStyle-->
+    <Style x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=TargetCurrencyStyle}"
+           TargetType="{x:Type ComboBox}"
+           BasedOn="{StaticResource {ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=CurrencyComboBoxStyle}}">
+    </Style>
 
+    <!--CurrencyConverter default style-->
     <Style TargetType="{x:Type local:CurrencyConverter}">
         <Setter Property="Background" Value="#F8F9FA"/>
         <Setter Property="Foreground" Value="#1F2937"/>
         <Setter Property="BorderBrush" Value="#D9DEE5"/>
         <Setter Property="BorderThickness" Value="0.5"/>
         <Setter Property="Padding" Value="10"/>
+        <Setter Property="SourceValueStyle"
+                Value="{StaticResource {ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=SourceValueStyle}}"/>
+        <Setter Property="SourceCurrencyStyle"
+                Value="{StaticResource {ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=SourceCurrencyStyle}}"/>
+        <Setter Property="TargetValueStyle"
+                Value="{StaticResource {ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=TargetValueStyle}}"/>
+        <Setter Property="TargetCurrencyStyle"
+                Value="{StaticResource {ComponentResourceKey TypeInTargetAssembly={x:Type local:CurrencyConverter}, ResourceId=TargetCurrencyStyle}}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:CurrencyConverter}">
@@ -149,29 +181,16 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox x:Name="PART_SourceValueTextBox"
+                                     Style="{TemplateBinding SourceValueStyle}"
                                      Text="{Binding SourceValue, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, StringFormat=N0}"
-                                     Background="Transparent"
-                                     BorderThickness="0"
-                                     Foreground="{TemplateBinding Foreground}"
-                                     FontFamily="{TemplateBinding FontFamily}"
-                                     FontSize="{TemplateBinding FontSize}"
-                                     FontStyle="{TemplateBinding FontStyle}"
-                                     FontWeight="{TemplateBinding FontWeight}"
                                      HorizontalContentAlignment="Right"
-                                     VerticalContentAlignment="Center"
                                      VerticalAlignment="Stretch"
-                                     Padding="0,0"
                                      Margin="0,0,8,0"/>
                             <ComboBox x:Name="PART_SourceCurrencyComboBox"
                                       Grid.Column="1"
-                                      Style="{StaticResource CurrencyComboBoxStyle}"
+                                      Style="{TemplateBinding SourceCurrencyStyle}"
                                       ItemsSource="{Binding SupportedCurrencies, RelativeSource={RelativeSource TemplatedParent}}"
                                       SelectedItem="{Binding SourceCurrency, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                      Foreground="{TemplateBinding Foreground}"
-                                      FontFamily="{TemplateBinding FontFamily}"
-                                      FontSize="{TemplateBinding FontSize}"
-                                      FontStyle="{TemplateBinding FontStyle}"
-                                      FontWeight="{TemplateBinding FontWeight}"
                                       VerticalAlignment="Stretch"
                                       VerticalContentAlignment="Center"
                                       Margin="0,0,12,0"
@@ -195,26 +214,15 @@
                                     Padding="8,0"
                                     Margin="0,0,8,0">
                                 <TextBlock x:Name="PART_TargetValueTextBlock"
+                                           Style="{TemplateBinding TargetValueStyle}"
                                            Text="{Binding TargetValue, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay, StringFormat=N3}"
-                                           TextAlignment="Right"
-                                           Foreground="{TemplateBinding Foreground}"
-                                           FontFamily="{TemplateBinding FontFamily}"
-                                           FontSize="{TemplateBinding FontSize}"
-                                           FontStyle="{TemplateBinding FontStyle}"
-                                           FontWeight="{TemplateBinding FontWeight}"
-                                           VerticalAlignment="Center"/>
+                                           TextAlignment="Right"/>
                             </Border>
-
                             <ComboBox x:Name="PART_TargetCurrencyComboBox"
                                       Grid.Column="3"
-                                      Style="{StaticResource CurrencyComboBoxStyle}"
+                                      Style="{TemplateBinding TargetCurrencyStyle}"
                                       ItemsSource="{Binding SupportedCurrencies, RelativeSource={RelativeSource TemplatedParent}}"
                                       SelectedItem="{Binding TargetCurrency, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                      Foreground="{TemplateBinding Foreground}"
-                                      FontFamily="{TemplateBinding FontFamily}"
-                                      FontSize="{TemplateBinding FontSize}"
-                                      FontStyle="{TemplateBinding FontStyle}"
-                                      FontWeight="{TemplateBinding FontWeight}"
                                       Margin="0,0,12,0"
                                       Padding="6,2"
                                       VerticalAlignment="Stretch"
